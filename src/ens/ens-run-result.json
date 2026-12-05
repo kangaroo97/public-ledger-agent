@@ -1,0 +1,138 @@
+{
+  "txs": {
+    "mint": "b5387a66ec8ef5a823d0e6b27b655fdec46716965dbea86c7d7b986cfa839456",
+    "deployProxy": "83e78d36c0ed19c5392ea5e38f134e91bfac4d273d09961615dc46d3c96e9129",
+    "approve": "c50e59cc8234ab5366b4ae7a8eda237c67906c3156a995fd80f80e026d8941a4",
+    "commit": "efa8003a75959c20596c17c26c681d40d383a035d618cbf6c6f64d6189e7685a",
+    "register": "f55098b81183d542e0f5ddc1a870ac73ed236e65e77847573f9662e639d3469b",
+    "setAddress": "de3971bfe26ec7750765512eaf30a448c8ea6c98da99b9557435e4a9fa40cbf4",
+    "setText_1_agent-context": "5f056a58a08bcd707a230645bdbd069de8c261723e793c2459ace2b6b7b1e44e",
+    "setText_2_agent-endpoint[web]": "7378f4097bac3ca688014bbf237221656fee4b37a085169dcd1c3b2d3d409c2b",
+    "setText_3_agent-scorecard": "aa6874c665804cab08cd9dcfc86b81ea8113f17efb231ef6f4d2dde3f613ddf7"
+  },
+  "gas": {
+    "mint": {
+      "gasUsed": 140589,
+      "effectiveGasPrice": 1500708346,
+      "costWei": 210983085655794,
+      "blockNumber": 12274143,
+      "status": 1
+    },
+    "deployProxy": {
+      "gasUsed": 791094,
+      "effectiveGasPrice": 1500682008,
+      "costWei": 1187180532436752,
+      "blockNumber": 12274144,
+      "status": 1
+    },
+    "approve": {
+      "gasUsed": 128274,
+      "effectiveGasPrice": 1500645047,
+      "costWei": 192493742758878,
+      "blockNumber": 12274145,
+      "status": 1
+    },
+    "commit": {
+      "gasUsed": 127458,
+      "effectiveGasPrice": 1500615749,
+      "costWei": 191265482136042,
+      "blockNumber": 12274146,
+      "status": 1
+    },
+    "register": {
+      "gasUsed": 668215,
+      "effectiveGasPrice": 1500673975,
+      "costWei": 1002772860204625,
+      "blockNumber": 12274151,
+      "status": 1
+    },
+    "setAddress": {
+      "gasUsed": 370465,
+      "effectiveGasPrice": 1500683096,
+      "costWei": 555950563159640,
+      "blockNumber": 12274152,
+      "status": 1
+    },
+    "setText_1_agent-context": {
+      "gasUsed": 1703174,
+      "effectiveGasPrice": 1500636971,
+      "costWei": 2555845872445954,
+      "blockNumber": 12274153,
+      "status": 1
+    },
+    "setText_2_agent-endpoint[web]": {
+      "gasUsed": 151794,
+      "effectiveGasPrice": 1500650211,
+      "costWei": 227789698128534,
+      "blockNumber": 12274154,
+      "status": 1
+    },
+    "setText_3_agent-scorecard": {
+      "gasUsed": 2146918,
+      "effectiveGasPrice": 1500614649,
+      "costWei": 3221696601001782,
+      "blockNumber": 12274155,
+      "status": 1
+    }
+  },
+  "resolution": {
+    "addr": {
+      "resolver": "0x37003E62D58F1eBb1c8f92f7D8c37ad3256bf387",
+      "value": "0xE013Edba92a787c32536F32fE224A6Cbd950234d",
+      "raw": "000000000000000000000000e013edba92a787c32536f32fe224a6cbd950234d"
+    },
+    "agent-context": {
+      "resolver": "0x37003E62D58F1eBb1c8f92f7D8c37ad3256bf387",
+      "value": "{\"name\":\"The Public Ledger\",\"description\":\"Calibrated abstention agent (ETHGlobal Agentic Markets). Acts only when the full 80% interval clears a pre-registered threshold; otherwise abstains and publishes the refusal. Swaps via Uniswap on Sepolia; reputation via ENS text records.\",\"chains\":[\"Sepolia (11155111)\"],\"demo\":\"https://kangaroo97.github.io/ (demo link to be finalized; see README)\",\"ens_name\":\"publicledger.eth\"}",
+      "match": true,
+      "proxy_direct_match": true
+    },
+    "agent-endpoint[web]": {
+      "resolver": "0x37003E62D58F1eBb1c8f92f7D8c37ad3256bf387",
+      "value": "https://kangaroo97.github.io/",
+      "match": true,
+      "proxy_direct_match": true
+    },
+    "agent-scorecard": {
+      "resolver": "0x37003E62D58F1eBb1c8f92f7D8c37ad3256bf387",
+      "value": "{\"brier_model\":0.2518,\"brier_baseline\":0.247,\"walkforward_bars\":395,\"act_count\":9,\"abstain_count\":386,\"act_hit_rate\":\"2/9\",\"last_decision\":{\"at\":\"2026-12-05T05:38:42.172893+00:00\",\"p_up\":0.517399702667198,\"interval_80\":[0.4050537513309763,0.6171116293033942],\"verdict\":\"ABSTAIN\"},\"last_swap_tx\":\"0xc9a2dcbbeec7452ee6967370e11ac0be36e11c199706b29effa7e9b6af389e10\",\"note\":\"Model has no demonstrated skill on this window (Brier worse than base rate); pre-registered policy refused 386/395 cycles. Source: repo/results/RESULTS.md, repo/decisions.jsonl (2026-12-05).\"}",
+      "match": true,
+      "proxy_direct_match": true
+    }
+  },
+  "errors": [],
+  "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+  "eth_balance_before_wei": 48999756526765826,
+  "label": "publicledger",
+  "full_name": "publicledger.eth",
+  "price": {
+    "base": 8000021,
+    "premium": 0,
+    "total": 8000021,
+    "duration": 31536000
+  },
+  "usdc_balance_after_mint": 1000000000,
+  "resolver_proxy": "0x37003E62D58F1eBb1c8f92f7D8c37ad3256bf387",
+  "secret_note": "random 32 bytes, not stored (commitment consumed at register)",
+  "price_at_register": {
+    "base": 8000021,
+    "premium": 0,
+    "total": 8000021
+  },
+  "token_id": 48361729567607519740277919290074254692111302524166660033633253161551083339776,
+  "registry": {
+    "resolver": "0x37003E62D58F1eBb1c8f92f7D8c37ad3256bf387",
+    "owner": "0xE013Edba92a787c32536F32fE224A6Cbd950234d",
+    "expiry": 1827985512
+  },
+  "universal_find": {
+    "resolver": "0x37003E62D58F1eBb1c8f92f7D8c37ad3256bf387",
+    "node": "6457f577147dffe160e0af789832ec265f1a20b0a0ca654aa39a86d61a0699c1",
+    "offset": 0
+  },
+  "eth_balance_after_wei": 39653778088837825,
+  "usdc_balance_after": 991999979,
+  "total_gas_wei": 9345978437928001,
+  "total_gas_eth": "0.009345978437928001",
+  "verified": true
+}
