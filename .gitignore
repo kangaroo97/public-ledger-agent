@@ -1,0 +1,16 @@
+# Secrets — never commit
+.env
+.env.*
+*.key
+*.pem
+private_key*
+*secret*
+credentials*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Data cache (regenerable snapshots; raw market data snapshot is committed deliberately)
+data/*.tmp
