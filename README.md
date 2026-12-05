@@ -1,5 +1,7 @@
 # The Public Ledger — an agent that publishes its refusals
 
+Live demo: https://kangaroo97.github.io/public-ledger-agent/
+
 An autonomous market agent that acts only when calibrated evidence clears a pre-registered threshold — and publishes its refusals with the same care as its trades.
 
 Most trading agents always act. This one outputs a calibrated probability that the next hourly ETH close is up, with an 80% bootstrap interval, and follows one rule fixed before evaluation:
