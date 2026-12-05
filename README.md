@@ -31,24 +31,32 @@ python3 src/live_cycle.py
 - `src/model.py` — numpy logistic regression, Platt scaling, bootstrap intervals
 - `src/walkforward.py` — expanding-window evaluation, no leakage
 - `src/live_cycle.py` — live decision runner
+- `src/uniswap_swap.py` — Uniswap Trading API quote → sign → broadcast (Sepolia)
+- `src/ens/` — ENSv2 registration + resolution verification scripts, ABIs, run record
 - `results/` — walk-forward results JSON + honest RESULTS.md
 - `decisions.jsonl` — append-only log of live decision records
 
 ## Uniswap integration (Sepolia)
 
-_TODO (build in progress):_ quote → approval check → swap execution via Uniswap Trading API on Sepolia with a dedicated testnet wallet; tx hashes and quoted-vs-executed values recorded here.
+The agent executes real swaps on Sepolia through the Uniswap Trading API when its pre-registered policy says ACT. Proof run (2026-12-05):
 
-- Trading API integration code: _path/line refs to be filled_
-- Swap tx hashes: _to be filled from real runs_
-- FEEDBACK.md: _to be added_
+- Quote: 0.001 ETH → 46.862489 USDC (CLASSIC routing, requestId `b52f215032e9f651f73a1ecdafdcd264`, minimumAmount 46.628176)
+- Executed: 46.862489 USDC — exactly the quoted amount
+- Tx: [`0xc9a2dcbbeec7452ee6967370e11ac0be36e11c199706b29effa7e9b6af389e10`](https://sepolia.etherscan.io/tx/0xc9a2dcbbeec7452ee6967370e11ac0be36e11c199706b29effa7e9b6af389e10) (block 12274121, gasUsed 363,071)
+
+Integration code: `src/uniswap_swap.py` — quote → sign → broadcast via the Trading API; the API key is read from the `UNISWAP_API_KEY` environment variable and the wallet from `SEPOLIA_WALLET_FILE`, never committed.
+Developer feedback: [`FEEDBACK.md`](FEEDBACK.md)
 
 ## ENS integration (Sepolia ENSv2)
 
-_TODO (build in progress):_ agent name registration, ENSIP-26/25 text records, calibration scorecard keys, Universal Resolver reads.
+The agent's identity and reputation live on ENS: name **`publicledger.eth`** registered on Sepolia ENSv2 (1 year, expiry 2027-12-05), resolver proxy `0x37003E62D58F1eBb1c8f92f7D8c37ad3256bf387`. Text records, readable by anyone through the Universal Resolver:
 
-- Agent ENS name: _to be filled_
-- Text records: _to be filled_
-- Resolver read code: _path/line refs to be filled_
+- `agent-context` — project identity and demo link
+- `agent-endpoint[web]` — live demo URL
+- `agent-scorecard` — JSON with the real walk-forward numbers (Brier 0.2518 vs baseline 0.2470, ACT 9/395, ABSTAIN 386/395, last decision, last swap tx)
+
+Resolve it yourself: https://sepolia.app.ens.domains/publicledger.eth
+Registration and verification code: `src/ens/register_ens.py`, `src/ens/verify_ens.py` — sanitized copies of the scripts that ran on 2026-12-05 (wallet file path from `SEPOLIA_WALLET_FILE`, never committed); the run record is `src/ens/ens-run-result.json`.
 
 ## AI Disclosure
 
