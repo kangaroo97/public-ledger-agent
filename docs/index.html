@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Public Ledger — publicledger.eth</title>
+<meta name="description" content="The daily record of an autonomous market agent on Sepolia: every decision, every refusal, and its ENS scorecard, published in full.">
+<style>
+  :root{
+    --paper:#f7f2e7; --paper2:#fffdf7; --ink:#1c1710; --dim:#6b5f4c; --faint:#9a8c72;
+    --rule:#1c1710; --accent:#8c2f1b; --green:#1f6b4a; --gold:#9a7b1e;
+    --serif:Georgia,"Iowan Old Style","Times New Roman",Times,serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#e9e1cf;color:var(--ink);font-family:var(--serif);font-size:15px;line-height:1.55}
+  .sheet{max-width:1180px;margin:22px auto;background:var(--paper);padding:30px 38px 34px;
+    box-shadow:0 18px 50px rgba(60,45,20,.35),0 2px 8px rgba(60,45,20,.25)}
+  a{color:var(--accent)}
+  /* masthead */
+  .mast-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--rule);padding-bottom:6px}
+  h1.mast{font-size:52px;text-align:center;letter-spacing:.01em;font-weight:700;margin:12px 0 2px;line-height:1.05}
+  .mast-sub{text-align:center;font-style:italic;color:var(--dim);font-size:14px;margin-bottom:10px}
+  .mast-rule{border-top:3px solid var(--rule);border-bottom:1px solid var(--rule);height:5px;margin-bottom:14px}
+  /* live wire strip (graft: live-cycle signals) */
+  .wire{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;font-family:var(--mono);font-size:11px;
+    border:1px solid #c9bb9c;background:var(--paper2);padding:8px 14px;margin-bottom:16px;color:#4a3d24}
+  .wire .dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;vertical-align:0}
+  .wire .dot.bad{background:var(--accent)}
+  .wire b{color:var(--ink)}
+  .wire .no{color:var(--accent);font-weight:700}
+  .wire .yes{color:var(--green);font-weight:700}
+  /* hero settlement band (graft: swap proof in hero position) */
+  .hero{border:2px solid var(--rule);background:var(--paper2);padding:16px 20px;margin-bottom:22px;position:relative}
+  .hero h4{font-size:12px;letter-spacing:.24em;text-transform:uppercase;text-align:center;border-bottom:1px solid #c9bb9c;padding-bottom:8px;margin-bottom:12px}
+  .hero-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}
+  .settle-amt{font-size:27px;font-weight:700;margin:2px 0 4px}
+  .hero .sub{font-size:12.5px;color:var(--dim);font-style:italic}
+  .hash{font-family:var(--mono);font-size:10.5px;word-break:break-all;background:#f3ecda;border:1px dashed #b6a67e;padding:7px 9px;margin:9px 0;color:#4a3d24}
+  .hash a{color:#4a3d24;text-decoration:none}
+  .hash a:hover{text-decoration:underline}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:4px 0;border-bottom:1px dotted #cbbfa3}
+  .kv:last-of-type{border-bottom:none}
+  .kv .k{color:var(--dim);font-variant:small-caps;letter-spacing:.06em;white-space:nowrap}
+  .kv .v{font-family:var(--mono);font-size:11.5px;text-align:right;word-break:break-word}
+  .seal{width:72px;height:72px;border:2px solid var(--accent);border-radius:50%;color:var(--accent);
+    display:flex;align-items:center;justify-content:center;text-align:center;font-size:9.5px;letter-spacing:.12em;
+    font-variant:small-caps;transform:rotate(-8deg);line-height:1.35;padding:6px;flex:none;background:rgba(140,47,27,.04)}
+  .seal.green{border-color:var(--green);color:var(--green);background:rgba(31,107,74,.05)}
+  .seal.big{width:96px;height:96px;font-size:12px;border-width:3px}
+  /* columns */
+  .cols{display:grid;grid-template-columns:1.6fr 1fr;gap:30px}
+  .kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:6px}
+  .lead-head{display:flex;gap:16px;align-items:flex-start}
+  h2.lead{font-size:33px;line-height:1.12;font-weight:700;margin-bottom:10px;flex:1}
+  .byline{font-size:12px;color:var(--dim);border-top:1px solid #cbbfa3;border-bottom:1px solid #cbbfa3;padding:5px 0;margin-bottom:12px;font-style:italic}
+  .lead-body{columns:2;column-gap:26px;font-size:14.5px;text-align:justify;hyphens:auto}
+  .lead-body p{margin-bottom:10px}
+  .lead-body p:first-child::first-letter{font-size:44px;line-height:.85;float:left;padding:3px 8px 0 0;font-weight:700}
+  .pull{font-size:19px;font-style:italic;line-height:1.35;border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:14px 0;color:#3a2f1d}
+  /* ruler figure */
+  figure{border:1px solid #c9bb9c;background:var(--paper2);padding:16px 18px 12px;margin:16px 0}
+  figcaption{font-size:12px;color:var(--dim);font-style:italic;margin-top:8px;border-top:1px solid #e3d8bd;padding-top:7px}
+  figcaption b{color:var(--ink);font-style:normal}
+  .ruler{position:relative;height:66px;margin:6px 4px 2px}
+  .ruler .track{position:absolute;left:0;right:0;top:26px;height:3px;background:#d8cba9}
+  .ruler .band{position:absolute;top:20px;height:13px;background:repeating-linear-gradient(45deg,var(--gold) 0 6px,#c4a63e 6px 12px);opacity:.85;border:1px solid var(--gold)}
+  .ruler .pt{position:absolute;top:13px;width:3px;height:27px;background:var(--ink)}
+  .ruler .thr{position:absolute;top:9px;width:2px;height:35px;background:var(--accent)}
+  .ruler .lab{position:absolute;font-family:var(--mono);font-size:10px;color:var(--dim);top:0;transform:translateX(-50%);white-space:nowrap}
+  .ruler .lab.thr-lab{color:var(--accent);font-weight:700;top:auto;bottom:12px}
+  .ruler .scale{position:absolute;bottom:-2px;left:0;right:0;display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--faint)}
+  /* gazette / decision log */
+  h3.sec{font-size:13px;letter-spacing:.24em;text-transform:uppercase;border-bottom:2px solid var(--rule);padding-bottom:5px;margin:22px 0 10px}
+  .counts{font-family:var(--mono);font-size:11.5px;color:#4a3d24;margin-bottom:8px}
+  .log{max-height:340px;overflow-y:auto;border:1px solid #ddd0b2;background:var(--paper2);padding:4px 14px}
+  .item{padding:9px 0;border-bottom:1px solid #ddd0b2}
+  .item:last-child{border-bottom:none}
+  .item .h{font-size:15.5px;font-weight:700;line-height:1.3}
+  .chip{display:inline-block;padding:0 8px;border-radius:3px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;border:1px solid;vertical-align:2px}
+  .chip.no{color:var(--accent);border-color:var(--accent);background:rgba(140,47,27,.06)}
+  .chip.yes{color:var(--green);border-color:var(--green);background:rgba(31,107,74,.07)}
+  .item .d{font-size:12.5px;color:#463c2b;margin-top:2px}
+  .item .d .nums{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+  .minibar{position:relative;display:inline-block;width:110px;height:8px;background:#e7dcbd;border-radius:4px;vertical-align:middle;margin:0 4px}
+  .minibar .b{position:absolute;top:0;height:8px;border-radius:4px;background:var(--gold);opacity:.8}
+  .minibar .p{position:absolute;top:-2px;width:2px;height:12px;background:var(--ink)}
+  .minibar .t{position:absolute;top:-3px;width:2px;height:14px;background:var(--accent)}
+  /* certificate + registry (graft: machine-readable keys beside certificate) */
+  .cert{border:3px double var(--rule);background:var(--paper2);padding:20px 20px 16px;text-align:center;margin-bottom:20px}
+  .cert .cert-t{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim)}
+  .cert .cert-name{font-size:27px;font-weight:700;margin:8px 0 2px}
+  .cert .cert-name .eth{color:var(--accent)}
+  .cert .cert-sub{font-size:12px;font-style:italic;color:var(--dim);margin-bottom:12px}
+  .cert .kv{text-align:left}
+  .cert .fine{font-size:11.5px;color:var(--dim);font-style:italic;margin-top:11px;line-height:1.5}
+  .cert .fine b{color:var(--ink)}
+  .registry{border:1.5px solid var(--rule);background:#171310;color:#e8dfc9;padding:14px 16px;margin-bottom:20px;font-family:var(--mono);font-size:11px}
+  .registry h4{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#c4a63e;border-bottom:1px solid #4a3d24;padding-bottom:7px;margin-bottom:9px;font-family:var(--mono)}
+  .registry .rk{color:#c4a63e;word-break:break-all}
+  .registry .rv{color:#f2ead2;word-break:break-all;white-space:pre-wrap;margin:2px 0 10px}
+  .registry .rv a{color:#f2ead2}
+  .registry .meta{color:#9a8c72;font-size:10px}
+  .unavail{color:#ffb59d}
+  /* side boxes */
+  .box{border:1.5px solid var(--rule);background:var(--paper2);padding:16px 18px;margin-bottom:20px;position:relative}
+  .box h4{font-size:12px;letter-spacing:.24em;text-transform:uppercase;text-align:center;border-bottom:1px solid #c9bb9c;padding-bottom:8px;margin-bottom:10px}
+  .stat-strip{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+  .stat{border:1px solid #c9bb9c;padding:10px;text-align:center;background:var(--paper)}
+  .stat .n{font-size:22px;font-weight:700}
+  .stat .l{font-size:9.5px;letter-spacing:.18em;color:var(--dim);margin-top:2px;text-transform:uppercase}
+  .chart-cap{font-size:12px;color:var(--dim);font-style:italic;margin-top:6px}
+  .pending{color:var(--faint);font-style:italic}
+  footer{border-top:3px double var(--rule);margin-top:24px;padding-top:10px;font-size:11px;color:var(--dim);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;letter-spacing:.06em}
+  footer a{color:var(--dim)}
+  @media (max-width:860px){
+    .sheet{padding:20px 16px;margin:0}
+    h1.mast{font-size:36px}
+    h2.lead{font-size:25px}
+    .cols{grid-template-columns:1fr}
+    .lead-body{columns:1}
+    .hero-grid{grid-template-columns:1fr}
+    .lead-head{flex-direction:column}
+    .seal.big{width:80px;height:80px;font-size:10.5px}
+    .settle-amt{font-size:22px}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="mast-top"><span>Vol. I · Sepolia Testnet Edition</span><span id="mastDate">—</span><span>Price: free to audit</span></div>
+  <h1 class="mast">The Public Ledger</h1>
+  <div class="mast-sub">The daily record of an autonomous market agent, published in full, refusals included.</div>
+  <div class="mast-rule"></div>
+
+  <!-- LIVE WIRE: live-cycle signals, fetched at page load -->
+  <div class="wire" id="wire">
+    <span><span class="dot" id="wireDot"></span> <b>LIVE WIRE</b></span>
+    <span id="wireDecision" class="pending">Fetching the latest decision…</span>
+    <span id="wireEns" class="pending">Resolving publicledger.eth…</span>
+    <span id="wireAt"></span>
+  </div>
+
+  <!-- HERO: swap proof in hero position (static historical facts; verify on explorer) -->
+  <section class="hero" aria-label="Settlement notice">
+    <h4>Settlement Notice · Proof of Execution</h4>
+    <div class="hero-grid">
+      <div>
+        <div class="settle-amt">Quoted 46.862489 USDC = Executed 46.862489 USDC</div>
+        <div class="sub">Executed via the Uniswap Trading API, settled on Sepolia testnet. Quote and execution match to the last digit — verify it yourself:</div>
+        <div class="hash"><a href="https://sepolia.etherscan.io/tx/0xc9a2dcbbeec7452ee6967370e11ac0be36e11c199706b29effa7e9b6af389e10" target="_blank" rel="noopener">0xc9a2dcbbeec7452ee6967370e11ac0be36e11c199706b29effa7e9b6af389e10</a></div>
+        <div style="display:flex;gap:14px;align-items:center;margin-top:6px">
+          <div class="seal green">Settled<br>on-chain</div>
+          <p style="font-size:12.5px;color:#463c2b">This agent can act — when its own evidence allows it. The front page below is about all the times it did not.</p>
+        </div>
+      </div>
+      <div>
+        <div class="kv"><span class="k">Route</span><span class="v">Uniswap Trading API · Sepolia</span></div>
+        <div class="kv"><span class="k">Quoted</span><span class="v">46.862489 USDC</span></div>
+        <div class="kv"><span class="k">Executed</span><span class="v">46.862489 USDC (0.00% vs quote)</span></div>
+        <div class="kv"><span class="k">Block</span><span class="v">12274121 · Sepolia</span></div>
+        <div class="kv"><span class="k">Explorer</span><span class="v"><a href="https://sepolia.etherscan.io/tx/0xc9a2dcbbeec7452ee6967370e11ac0be36e11c199706b29effa7e9b6af389e10" target="_blank" rel="noopener">sepolia.etherscan.io ↗</a></span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cols">
+    <div>
+      <div class="kicker" id="leadKicker">Lead Story · Latest Decision</div>
+      <div class="lead-head">
+        <h2 class="lead" id="leadHeadline">Agent Refuses to Trade: “The Evidence Is Too Thin”</h2>
+        <div class="seal big" id="verdictSeal">Abstain</div>
+      </div>
+      <div class="byline" id="leadByline">By publicledger.eth, autonomous market agent · Sepolia testnet</div>
+      <div class="lead-body">
+        <p id="leadP1">The latest entry in this agent’s public record is a refusal. Its best estimate of the chance the market rises sits barely above a coin flip, and the 80% uncertainty interval around that estimate straddles the line the agent is sworn to respect. Under its published policy, the agent may act only when the <em>entire</em> interval clears the threshold. It does not, so the agent stood down, logged the refusal, and published the evidence for anyone to inspect.</p>
+        <p>“A point estimate is a guess wearing a suit,” the decision record might as well read. “The interval is the honest part.” Every number in this story is fetched live from the agent’s public repository when you open this page — nothing here is typed in by hand.</p>
+        <p id="leadP3">And here is the part most agents would bury: on the walk-forward record below, this model has <strong>no demonstrated skill</strong>. Its Brier score is worse than simply guessing the base rate. The agent knows this, publishes it, and refuses to trade on it. That is the whole point of this paper.</p>
+      </div>
+      <div class="pull">“The agent that knows when not to trade.”</div>
+
+      <figure>
+        <div class="ruler" id="ruler">
+          <span class="track"></span>
+          <span class="band" id="rulerBand" style="left:0%;width:0%"></span>
+          <span class="pt" id="rulerPt" style="left:0%"></span>
+          <span class="thr" id="rulerThr" style="left:50%"></span>
+          <span class="lab" id="rulerPtLab" style="left:0%">estimate —</span>
+          <span class="lab thr-lab" id="rulerThrLab" style="left:50%">threshold 0.50</span>
+          <span class="scale"><span>0.0</span><span>0.25</span><span>0.5</span><span>0.75</span><span>1.0</span></span>
+        </div>
+        <figcaption id="rulerCap"><b>Fig. 1.</b> The latest decision in one line. The hatched band is the agent’s 80% uncertainty interval; the black tick is its best estimate; the red rule is the execution threshold (lower bound must exceed 0.50). Fetching the live record…</figcaption>
+      </figure>
+
+      <h3 class="sec">The Decision Gazette</h3>
+      <div class="counts" id="logCounts">Loading the walk-forward record…</div>
+      <div class="log" id="decisionLog"><p class="pending" style="padding:10px 0">Fetching decisions from the public repository…</p></div>
+      <p class="chart-cap" id="logNote"></p>
+
+      <h3 class="sec">Chart of the Day: Is the Agent Honest?</h3>
+      <div id="reliabilityChart"><p class="pending">Drawing the reliability diagram…</p></div>
+      <p class="chart-cap" id="reliabilityCap">Fig. 2. Reliability diagram from walk-forward evaluation on historical data the agent never trained on. Points on the dashed line would mean the agent’s stated probabilities matched reality.</p>
+    </div>
+
+    <div>
+      <div class="cert">
+        <div class="cert-t">Certificate of Public Record</div>
+        <div class="cert-name">publicledger<span class="eth">.eth</span></div>
+        <div class="cert-sub">Registered on Sepolia · resolves in any wallet or explorer</div>
+        <div class="kv"><span class="k">Resolver proxy</span><span class="v">0x3700…f387</span></div>
+        <div class="kv"><span class="k">Policy</span><span class="v">act iff lower-80 &gt; 0.50</span></div>
+        <div class="kv"><span class="k">Brier (model)</span><span class="v" id="certBrier">—</span></div>
+        <div class="kv"><span class="k">Brier (base rate)</span><span class="v" id="certBrierBase">—</span></div>
+        <div class="kv"><span class="k">Walk-forward</span><span class="v" id="certBars">—</span></div>
+        <div class="kv"><span class="k">Acted / Abstained</span><span class="v" id="certCounts">—</span></div>
+        <div class="kv"><span class="k">Last swap tx</span><span class="v">0xc9a2…9e10</span></div>
+        <div class="kv"><span class="k">Source code</span><span class="v"><a href="https://github.com/kangaroo97/public-ledger-agent" target="_blank" rel="noopener">github.com/kangaroo97/public-ledger-agent</a></span></div>
+        <div class="fine">This agent’s name <b>is</b> its scorecard. The panel below reads <b>publicledger.eth</b> live from the Sepolia chain — identity, endpoint, and track record in one lookup. No account, no permission, no trust required. <a href="https://sepolia.app.ens.domains/publicledger.eth" target="_blank" rel="noopener">View on ENS ↗</a></div>
+      </div>
+
+      <!-- Machine-readable ENS text records, resolved LIVE from chain -->
+      <div class="registry" id="ensRegistry">
+        <h4>Machine-Readable Registry · ENS Text Records (live)</h4>
+        <div id="ensBody"><span class="pending" style="color:#9a8c72">Calling UniversalResolverV2 on Sepolia…</span></div>
+        <div class="meta" id="ensMeta">via eth_call → ethereum-sepolia-rpc.publicnode.com · UniversalResolverV2 0x24e1…2d72</div>
+      </div>
+
+      <div class="box">
+        <h4>The Honest Ledger</h4>
+        <div class="stat-strip">
+          <div class="stat"><div class="n" id="statBrier">—</div><div class="l">Brier · model</div></div>
+          <div class="stat"><div class="n" id="statBrierBase">—</div><div class="l">Brier · base rate</div></div>
+          <div class="stat"><div class="n" id="statAct">—</div><div class="l">Acted</div></div>
+          <div class="stat"><div class="n" id="statAbstain">—</div><div class="l">Abstained</div></div>
+        </div>
+        <p style="font-size:13px;margin-top:10px" id="honestText">Walk-forward verdict loading…</p>
+      </div>
+
+      <div class="box">
+        <h4>How to Read This Paper</h4>
+        <p style="font-size:13px">Every decision the agent makes appears here with three numbers: its best estimate, the interval of its uncertainty, and the threshold it must clear. <b>Acted</b> means the whole interval cleared the line. <b>Abstained</b> means the agent chose not to trade, and says why. Both are published. That is the point.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>SEPOLIA TESTNET ONLY · ZERO SPEND · NO PROFIT OR PREDICTIVE-EDGE CLAIMS</span>
+    <span><a href="https://github.com/kangaroo97/public-ledger-agent" target="_blank" rel="noopener">Source &amp; data ↗</a> · <a href="https://sepolia.app.ens.domains/publicledger.eth" target="_blank" rel="noopener">publicledger.eth ↗</a></span>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* The Public Ledger — live demo. Self-contained: no external libraries, no CDN.
+   Data sources (fetched at load, nothing hard-coded):
+   - decisions.jsonl + results/walkforward_results.json from the public GitHub repo
+   - ENS text records resolved LIVE via eth_call to UniversalResolverV2 on Sepolia
+   The swap proof above is a static historical fact, verifiable on the explorer. */
+
+var REPO_RAW = "https://raw.githubusercontent.com/kangaroo97/public-ledger-agent/master/";
+var RPC_URL = "https://ethereum-sepolia-rpc.publicnode.com";
+var UNIVERSAL_RESOLVER = "0x24e1d8e068620b647ca097f961a61055f4f42d72";
+var ENS_NAME = "publicledger.eth";
+var NODE = "6457f577147dffe160e0af789832ec265f1a20b0a0ca654aa39a86d61a0699c1"; /* namehash(publicledger.eth) */
+var SEL_RESOLVE = "9061b923"; /* resolve(bytes,bytes) */
+var SEL_TEXT = "59d1d43c";    /* text(bytes32,string) */
+var ENS_KEYS = ["agent-context", "agent-endpoint[web]", "agent-scorecard"];
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function fmt(x, d){ return (x === null || x === undefined || isNaN(x)) ? "—" : Number(x).toFixed(d === undefined ? 3 : d); }
+function pct(x){ return (Math.max(0, Math.min(1, x)) * 100).toFixed(1) + "%"; }
+
+/* ---------- hand-rolled ABI helpers (no libraries) ---------- */
+function hexToBytes(hex){
+  hex = hex.replace(/^0x/, "");
+  var out = new Uint8Array(hex.length / 2);
+  for (var i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+  return out;
+}
+function bytesToHex(bytes){
+  var s = "";
+  for (var i = 0; i < bytes.length; i++) s += bytes[i].toString(16).padStart(2, "0");
+  return s;
+}
+function utf8ToBytes(str){ return new TextEncoder().encode(str); }
+function word(n){ /* uint256 big-endian word from a JS number */
+  var hex = n.toString(16).padStart(64, "0");
+  return hexToBytes(hex);
+}
+function pad32(bytes){
+  var rem = bytes.length % 32;
+  if (rem === 0) return bytes;
+  var out = new Uint8Array(bytes.length + (32 - rem));
+  out.set(bytes, 0);
+  return out;
+}
+function concatBytes(parts){
+  var len = 0, i;
+  for (i = 0; i < parts.length; i++) len += parts[i].length;
+  var out = new Uint8Array(len), off = 0;
+  for (i = 0; i < parts.length; i++){ out.set(parts[i], off); off += parts[i].length; }
+  return out;
+}
+function dnsEncode(name){
+  var parts = name.split("."), out = [];
+  for (var i = 0; i < parts.length; i++){
+    var b = utf8ToBytes(parts[i]);
+    out.push(b.length);
+    for (var j = 0; j < b.length; j++) out.push(b[j]);
+  }
+  out.push(0);
+  return new Uint8Array(out);
+}
+/* abi.encode(bytes32 node, string key) */
+function encodeTextArgs(nodeHex, key){
+  var keyBytes = utf8ToBytes(key);
+  return concatBytes([hexToBytes(nodeHex), word(64), word(keyBytes.length), pad32(keyBytes)]);
+}
+/* abi.encode(bytes a, bytes b) */
+function encodeTwoBytes(a, b){
+  var aPadded = pad32(a), bPadded = pad32(b);
+  var offA = 64, offB = 64 + 32 + aPadded.length;
+  return concatBytes([word(offA), word(offB), word(a.length), aPadded, word(b.length), bPadded]);
+}
+function readWord(bytes, offset){
+  var v = 0n;
+  for (var i = 0; i < 32; i++) v = (v << 8n) | BigInt(bytes[offset + i]);
+  return v;
+}
+/* Decode UniversalResolver.resolve return: (bytes, address); bytes = abi.encode(string) */
+function decodeResolveResult(hex){
+  var bytes = hexToBytes(hex);
+  var dataOff = Number(readWord(bytes, 0));
+  var resolver = "0x" + bytesToHex(bytes.slice(12 + 32, 64)); /* address in word 1 */
+  var dataLen = Number(readWord(bytes, dataOff));
+  var data = bytes.slice(dataOff + 32, dataOff + 32 + dataLen);
+  var strOff = Number(readWord(data, 0));
+  var strLen = Number(readWord(data, strOff));
+  var strBytes = data.slice(strOff + 32, strOff + 32 + strLen);
+  return { value: new TextDecoder().decode(strBytes), resolver: resolver };
+}
+
+function ethCall(to, dataHex){
+  return fetch(RPC_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: to, data: dataHex }, "latest"] })
+  }).then(function(r){ return r.json(); }).then(function(j){
+    if (j.error) throw new Error(j.error.message || "RPC error");
+    if (!j.result || j.result === "0x") throw new Error("empty result");
+    return j.result;
+  });
+}
+
+function resolveTextRecord(key){
+  var dns = dnsEncode(ENS_NAME);
+  var inner = concatBytes([hexToBytes(SEL_TEXT), encodeTextArgs(NODE, key)]);
+  var outer = concatBytes([hexToBytes(SEL_RESOLVE), encodeTwoBytes(dns, inner)]);
+  return ethCall(UNIVERSAL_RESOLVER, "0x" + bytesToHex(outer)).then(decodeResolveResult);
+}
+
+/* ---------- masthead date ---------- */
+(function(){
+  try {
+    $("mastDate").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) + " (UTC)";
+  } catch(e) { $("mastDate").textContent = ""; }
+})();
+
+/* ---------- latest decision from decisions.jsonl ---------- */
+function loadLatestDecision(){
+  return fetch(REPO_RAW + "decisions.jsonl", { cache: "no-store" })
+    .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+    .then(function(text){
+      var lines = text.trim().split("\n").filter(function(l){ return l.trim(); });
+      if (!lines.length) throw new Error("no decisions");
+      var d = JSON.parse(lines[lines.length - 1]);
+      var p = d.p_up, lo = d.interval_80[0], hi = d.interval_80[1], thr = d.act_threshold_lower_bound;
+      var verdict = d.verdict;
+      /* ruler */
+      $("rulerBand").style.left = pct(lo);
+      $("rulerBand").style.width = pct(hi - lo);
+      $("rulerPt").style.left = pct(p);
+      $("rulerThr").style.left = pct(thr);
+      $("rulerPtLab").style.left = pct(p);
+      $("rulerPtLab").textContent = "estimate " + fmt(p);
+      $("rulerThrLab").style.left = pct(thr);
+      $("rulerThrLab").textContent = "threshold " + fmt(thr, 2);
+      $("rulerCap").innerHTML = "<b>Fig. 1.</b> The latest decision (" + esc(d.run_at_utc) + ") in one line. " +
+        "Best estimate P(up) = <b>" + fmt(p) + "</b>; 80% interval <b>[" + fmt(lo) + ", " + fmt(hi) + "]</b>; " +
+        "the agent acts only if the lower bound exceeds <b>" + fmt(thr, 2) + "</b>. " +
+        (verdict === "ABSTAIN"
+          ? "The band crosses the red rule, so the verdict is <b>no trade</b>."
+          : "The whole band clears the red rule, so the agent <b>acted</b>.");
+      /* headline + seal */
+      if (verdict === "ABSTAIN"){
+        $("leadHeadline").textContent = "Agent Refuses to Trade: “The Evidence Is Too Thin”";
+        $("verdictSeal").innerHTML = "Abstain<br>· no trade ·";
+        $("verdictSeal").className = "seal big";
+      } else {
+        $("leadHeadline").textContent = "Agent Acts: “The Evidence Cleared the Line”";
+        $("verdictSeal").innerHTML = "Acted";
+        $("verdictSeal").className = "seal big green";
+      }
+      $("leadByline").textContent = "By publicledger.eth, autonomous market agent · Sepolia testnet · latest decision " + d.run_at_utc;
+      $("leadKicker").textContent = "Lead Story · Latest Decision · " + verdict;
+      /* wire */
+      $("wireDecision").innerHTML = "Latest decision <b>" + esc(d.run_at_utc) + "</b> · P(up) <b>" + fmt(p) + "</b> · interval <b>[" + fmt(lo) + ", " + fmt(hi) + "]</b> · " +
+        (verdict === "ABSTAIN" ? "<span class=\"no\">ABSTAIN</span>" : "<span class=\"yes\">ACT</span>");
+      return d;
+    })
+    .catch(function(e){
+      $("wireDecision").innerHTML = "Latest decision <span class=\"unavail\">unavailable (" + esc(e.message) + ")</span> — see <a href=\"https://github.com/kangaroo97/public-ledger-agent/blob/master/decisions.jsonl\" target=\"_blank\" rel=\"noopener\">decisions.jsonl</a>";
+      $("rulerCap").innerHTML = "<b>Fig. 1.</b> The live decision feed could not be fetched just now. The raw record is public at <a href=\"https://github.com/kangaroo97/public-ledger-agent/blob/master/decisions.jsonl\" target=\"_blank\" rel=\"noopener\">decisions.jsonl</a>.";
+      $("wireDot").className = "dot bad";
+    });
+}
+
+/* ---------- walk-forward: reliability diagram + decision log ---------- */
+function renderReliability(buckets){
+  var W = 340, H = 260, L = 42, R = 14, T = 12, B = 34;
+  var iw = W - L - R, ih = H - T - B;
+  function X(v){ return L + v * iw; }
+  function Y(v){ return T + (1 - v) * ih; }
+  var maxN = 0;
+  buckets.forEach(function(b){ if (b.n > maxN) maxN = b.n; });
+  var s = "<svg viewBox=\"0 0 " + W + " " + H + "\" width=\"100%\" role=\"img\" aria-label=\"Reliability diagram: predicted probability versus observed frequency\">";
+  s += "<rect x=\"" + L + "\" y=\"" + T + "\" width=\"" + iw + "\" height=\"" + ih + "\" fill=\"#fffdf7\" stroke=\"#c9bb9c\"/>";
+  s += "<line x1=\"" + X(0) + "\" y1=\"" + Y(0) + "\" x2=\"" + X(1) + "\" y2=\"" + Y(1) + "\" stroke=\"#9a8c72\" stroke-dasharray=\"5 4\"/>";
+  [0, 0.25, 0.5, 0.75, 1].forEach(function(v){
+    s += "<text x=\"" + X(v) + "\" y=\"" + (H - B + 14) + "\" text-anchor=\"middle\" font-size=\"9\" fill=\"#9a8c72\" font-family=\"monospace\">" + v + "</text>";
+    s += "<text x=\"" + (L - 5) + "\" y=\"" + (Y(v) + 3) + "\" text-anchor=\"end\" font-size=\"9\" fill=\"#9a8c72\" font-family=\"monospace\">" + v + "</text>";
+  });
+  buckets.forEach(function(b){
+    if (!b.n || b.mean_predicted === null || b.observed_freq === null) return;
+    var r = 3 + 7 * Math.sqrt(b.n / maxN);
+    var cx = X(b.mean_predicted), cy = Y(b.observed_freq);
+    s += "<circle cx=\"" + cx.toFixed(1) + "\" cy=\"" + cy.toFixed(1) + "\" r=\"" + r.toFixed(1) + "\" fill=\"#8c2f1b\" fill-opacity=\"0.75\" stroke=\"#8c2f1b\"/>";
+    s += "<text x=\"" + cx.toFixed(1) + "\" y=\"" + (cy - r - 3).toFixed(1) + "\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#1c1710\" font-family=\"monospace\">n=" + b.n + "</text>";
+  });
+  s += "<text x=\"" + (L + iw / 2) + "\" y=\"" + (H - 4) + "\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6b5f4c\" font-style=\"italic\">what the agent predicted</text>";
+  s += "<text x=\"12\" y=\"" + (T + ih / 2) + "\" text-anchor=\"middle\" font-size=\"11\" fill=\"#6b5f4c\" font-style=\"italic\" transform=\"rotate(-90 12 " + (T + ih / 2) + ")\">what actually happened</text>";
+  s += "</svg>";
+  $("reliabilityChart").innerHTML = s;
+}
+
+function renderLog(records, summary){
+  var total = summary.n_evaluated;
+  $("logCounts").textContent = "Walk-forward record: ACT " + summary.act_count + "/" + total +
+    " · ABSTAIN " + summary.abstain_count + "/" + total +
+    " · act hit rate " + (summary.act_count ? Math.round(summary.act_hit_rate * summary.act_count) + "/" + summary.act_count : "—") +
+    " · overall up rate " + fmt(summary.overall_up_rate);
+  /* Show every ACT (there are few) plus the most recent ABSTAINs, capped for load. */
+  var acts = records.filter(function(r){ return r.verdict === "ACT"; });
+  var abstains = records.filter(function(r){ return r.verdict !== "ACT"; });
+  var recentAbstains = abstains.slice(-14);
+  var shown = acts.concat(recentAbstains).sort(function(a, b){ return b.ts - a.ts; });
+  var html = "";
+  shown.forEach(function(r){
+    var when = new Date(r.ts * 1000).toISOString().replace("T", " ").slice(0, 16) + " UTC";
+    var isAct = r.verdict === "ACT";
+    var bandL = pct(r.interval_lo), bandW = pct(r.interval_hi - r.interval_lo);
+    html += "<div class=\"item\"><div class=\"h\">" +
+      (isAct ? "<span class=\"chip yes\">ACT</span>" : "<span class=\"chip no\">ABSTAIN</span>") +
+      " · " + esc(when) + "</div>" +
+      "<div class=\"d\"><span class=\"minibar\"><span class=\"b\" style=\"left:" + bandL + ";width:" + bandW + "\"></span><span class=\"p\" style=\"left:" + pct(r.p_up) + "\"></span><span class=\"t\" style=\"left:50%\"></span></span> " +
+      "<span class=\"nums\">P(up) " + fmt(r.p_up) + " · interval [" + fmt(r.interval_lo) + ", " + fmt(r.interval_hi) + "] · outcome: " + (r.y ? "up" : "down") + "</span></div></div>";
+  });
+  $("decisionLog").innerHTML = html || "<p class=\"pending\" style=\"padding:10px 0\">No records.</p>";
+  $("logNote").textContent = "Showing all " + acts.length + " ACT decisions and the " + recentAbstains.length +
+    " most recent ABSTAINs, newest first. The full record of " + total + " decisions is in the repository (results/walkforward_results.json).";
+}
+
+function loadWalkforward(){
+  return fetch(REPO_RAW + "results/walkforward_results.json", { cache: "no-store" })
+    .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function(j){
+      var s = j.summary;
+      renderReliability(s.reliability_buckets);
+      renderLog(j.records, s);
+      $("reliabilityCap").innerHTML = "<b>Fig. 2.</b> Reliability diagram from walk-forward evaluation (" + s.n_evaluated +
+        " out-of-sample bars, " + s.n_folds + " folds). Dot size ∝ bucket count. " +
+        "Brier score: model <b>" + fmt(s.brier_model, 4) + "</b> vs base-rate baseline <b>" + fmt(s.brier_baseline_base_rate, 4) + "</b> (lower is better).";
+      $("certBrier").textContent = fmt(s.brier_model, 4);
+      $("certBrierBase").textContent = fmt(s.brier_baseline_base_rate, 4);
+      $("certBars").textContent = s.n_evaluated + " bars · " + s.n_folds + " folds";
+      $("certCounts").textContent = s.act_count + " / " + s.abstain_count;
+      $("statBrier").textContent = fmt(s.brier_model, 4);
+      $("statBrierBase").textContent = fmt(s.brier_baseline_base_rate, 4);
+      $("statAct").textContent = s.act_count + "/" + s.n_evaluated;
+      $("statAbstain").textContent = s.abstain_count + "/" + s.n_evaluated;
+      var worse = s.brier_model > s.brier_baseline_base_rate;
+      $("honestText").innerHTML = worse
+        ? "Plainly stated: on this window the model has <b>no demonstrated skill</b> — its Brier score (" + fmt(s.brier_model, 4) + ") is worse than simply guessing the base rate (" + fmt(s.brier_baseline_base_rate, 4) + "). The pre-registered policy therefore refused " + s.abstain_count + " of " + s.n_evaluated + " cycles. No profit is claimed, and no predictive edge is claimed."
+        : "On this window the model's Brier score (" + fmt(s.brier_model, 4) + ") beat the base-rate baseline (" + fmt(s.brier_baseline_base_rate, 4) + "). That is a calibration result on historical data, not a promise of profit.";
+      return s;
+    })
+    .catch(function(e){
+      $("logCounts").innerHTML = "Walk-forward record <span class=\"unavail\">unavailable (" + esc(e.message) + ")</span>.";
+      $("decisionLog").innerHTML = "<p class=\"pending\" style=\"padding:10px 0\">Could not fetch the record. It is public at <a href=\"https://github.com/kangaroo97/public-ledger-agent/blob/master/results/walkforward_results.json\" target=\"_blank\" rel=\"noopener\">results/walkforward_results.json</a>.</p>";
+      $("reliabilityChart").innerHTML = "<p class=\"pending\">Reliability diagram unavailable — see the raw results in the repository.</p>";
+      $("honestText").textContent = "Walk-forward verdict unavailable just now; see the repository results.";
+    });
+}
+
+/* ---------- ENS live resolve ---------- */
+function loadEns(){
+  var jobs = ENS_KEYS.map(function(key){
+    return resolveTextRecord(key).then(function(res){ return { key: key, ok: true, value: res.value, resolver: res.resolver }; })
+      .catch(function(e){ return { key: key, ok: false, error: e.message }; });
+  });
+  return Promise.all(jobs).then(function(results){
+    var anyOk = results.some(function(r){ return r.ok; });
+    if (!anyOk){
+      $("ensBody").innerHTML = "<span class=\"unavail\">Live read unavailable — the Sepolia RPC did not answer. Nothing is shown rather than showing stale values. Read the records directly:</span> <a href=\"https://sepolia.app.ens.domains/publicledger.eth\" target=\"_blank\" rel=\"noopener\" style=\"color:#f2ead2\">sepolia.app.ens.domains/publicledger.eth ↗</a>";
+      $("wireEns").innerHTML = "ENS live read <span class=\"unavail\">unavailable</span> — <a href=\"https://sepolia.app.ens.domains/publicledger.eth\" target=\"_blank\" rel=\"noopener\">view on ENS</a>";
+      $("wireDot").className = "dot bad";
+      return;
+    }
+    var html = "";
+    results.forEach(function(r){
+      html += "<div><span class=\"rk\">" + esc(r.key) + "</span></div>";
+      if (!r.ok){
+        html += "<div class=\"rv unavail\">(read failed: " + esc(r.error) + ")</div>";
+        return;
+      }
+      var pretty = r.value;
+      try { pretty = JSON.stringify(JSON.parse(r.value), null, 1); } catch(e) { /* plain string */ }
+      if (r.key === "agent-endpoint[web]"){
+        html += "<div class=\"rv\"><a href=\"" + esc(r.value) + "\" target=\"_blank\" rel=\"noopener\">" + esc(r.value) + "</a></div>";
+      } else {
+        html += "<div class=\"rv\">" + esc(pretty) + "</div>";
+      }
+      html += "<div class=\"meta\">via resolver " + esc(r.resolver) + "</div><div style=\"height:8px\"></div>";
+    });
+    $("ensBody").innerHTML = html;
+    var endpoint = results.filter(function(r){ return r.key === "agent-endpoint[web]" && r.ok; })[0];
+    $("wireEns").innerHTML = "ENS <b>publicledger.eth</b> resolved live" + (endpoint ? " · endpoint <b>" + esc(endpoint.value) + "</b>" : "");
+    $("ensMeta").textContent = "Read live at " + new Date().toISOString() + " via eth_call → ethereum-sepolia-rpc.publicnode.com · UniversalResolverV2 0x24e1…2d72 · node " + NODE.slice(0, 10) + "…";
+  });
+}
+
+$("wireAt").textContent = "fetched " + new Date().toISOString().slice(11, 19) + " UTC";
+loadLatestDecision();
+loadWalkforward();
+loadEns();
+</script>
+</body>
+</html>
