@@ -2,7 +2,7 @@
 
 Live demo: https://kangaroo97.github.io/public-ledger-agent/
 
-An autonomous market agent that acts only when calibrated evidence clears a pre-registered threshold — and publishes its refusals with the same care as its trades.
+An autonomous market agent that acts only when calibrated evidence clears a pre-registered threshold — and publishes its refusals with the same care as its acts.
 
 Most trading agents always act. This one outputs a calibrated probability that the next hourly ETH close is up, with an 80% bootstrap interval, and follows one rule fixed before evaluation:
 
@@ -40,7 +40,7 @@ python3 src/live_cycle.py
 
 ## Uniswap integration (Sepolia)
 
-The agent executes real swaps on Sepolia through the Uniswap Trading API when its pre-registered policy says ACT. Proof run (2026-12-05):
+The swap below is a manual proof run (2026-12-05) of the execution path — quote → sign → broadcast on Sepolia through the Uniswap Trading API. The decision engine issues ACT/ABSTAIN verdicts; it does not trigger swaps automatically.
 
 - Quote: 0.001 ETH → 46.862489 USDC (CLASSIC routing, requestId `b52f215032e9f651f73a1ecdafdcd264`, minimumAmount 46.628176)
 - Executed: 46.862489 USDC — exactly the quoted amount

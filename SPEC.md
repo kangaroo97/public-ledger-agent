@@ -6,7 +6,7 @@ Start Fresh: all code written during the hackathon; no prior project code reused
 
 ## Problem
 
-Most trading agents always act. This agent acts only when calibrated evidence clears a threshold, and publishes refusals with the same care as trades. Judges can verify both legs: swaps on Sepolia via Uniswap Trading API, reputation via ENS text records on Sepolia.
+Most trading agents always act. This agent acts only when calibrated evidence clears a threshold, and publishes refusals with the same care as trades. Judges can verify both legs: a manual proof swap on Sepolia via Uniswap Trading API, reputation via ENS text records on Sepolia.
 
 ## Decision policy (pre-registered — fixed before evaluation)
 
