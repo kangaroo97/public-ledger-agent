@@ -2,7 +2,7 @@
 
 ## What we built
 
-An agent that publishes a calibrated probability with an 80% interval every cycle and acts only when the whole interval clears a pre-registered threshold. When it acts, it executes a real swap on Sepolia through the Uniswap Trading API and publishes the transaction hash as proof. The agent's track record (including its refusals) is published as ENS text records under `publicledger.eth` on Sepolia.
+An agent that publishes a calibrated probability with an 80% interval every cycle and acts only when the whole interval clears a pre-registered threshold. When evidence clears the bar, the agent can execute a real swap on Sepolia through the Uniswap Trading API and publish the transaction hash as proof (our submission includes one manual proof run). The agent's track record (including its refusals) is published as ENS text records under `publicledger.eth` on Sepolia.
 
 ## How we used the Trading API
 
